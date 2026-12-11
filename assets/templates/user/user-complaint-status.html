@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="utf-8">
+    <title>Track Complaint Status | NyayaSetu Citizen Portal</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    
+    <link href="{% static 'main/img/favicon.ico' %}" rel="icon">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Heebo:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --gov-blue: #002b5b;      
+            --gov-blue-dark: #001f3f; 
+            --gov-orange: #ff9933;     
+            --gov-gray: #f4f7f9;       
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--gov-gray); color: #333; }
+        
+        /* FIXED SPINNER LOGIC */
+        #spinner {
+            opacity: 1;
+            transition: opacity .5s ease-out, visibility 0s linear .5s;
+            z-index: 99999;
+        }
+        #spinner.fadeOut {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* Unified Top Bar & Navbar */
+        .top-bar { background: #fdfdfd; border-bottom: 1px solid #ddd; font-size: 12px; padding: 5px 0; font-weight: 500; }
+        .navbar { border-bottom: 3px solid var(--gov-orange); background: #fff !important; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .navbar-brand h2 { font-weight: 700; color: var(--gov-blue) !important; margin: 0; }
+        .nav-link { font-weight: 500; color: var(--gov-blue) !important; text-transform: uppercase; font-size: 13px; padding: 15px !important; }
+        .nav-link.active { color: var(--gov-orange) !important; font-weight: 700; }
+
+        /* Status Table Styling */
+        .table-container {
+            background: white;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            overflow: hidden;
+            margin-top: -50px;
+        }
+        .table thead {
+            background-color: var(--gov-blue);
+            color: white;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+        .table thead th { border: none; padding: 18px 15px; }
+        .table tbody tr:hover { background-color: #f8f9ff; }
+
+        /* Status Badge */
+        .status-badge {
+            padding: 5px 12px;
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            background: #e9ecef;
+            border-left: 3px solid var(--gov-blue);
+        }
+
+        .page-header {
+            background: linear-gradient(rgba(0, 43, 91, .9), rgba(0, 43, 91, .9)), url('https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&q=80&w=1600');
+            background-size: cover; padding: 60px 0;
+        }
+
+        .footer { background: var(--gov-blue-dark) !important; border-top: 5px solid var(--gov-orange); color: white; }
+    </style>
+</head>
+
+<body>
+    <div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
+
+    <div class="top-bar d-none d-lg-block">
+        <div class="container d-flex justify-content-between">
+            <div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" height="20" alt="">
+                <span class="ms-2">Government of India | Case Tracking Module</span>
+            </div>
+            <div class="text-muted small">Secure Citizen Session</div>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg sticky-top p-0">
+        <div class="container">
+            <a href="{% url 'user_index' %}" class="navbar-brand d-flex align-items-center">
+                <h2><i class="fas fa-shield-alt me-2"></i>NyayaSetu</h2>
+            </a>
+            <button class="navbar-toggler me-4" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav ms-auto p-4 p-lg-0">
+                    <a href="{% url 'user_index' %}" class="nav-item nav-link">Home</a>
+                    <a href="{% url 'user_profile' %}" class="nav-item nav-link">My Profile</a>
+                    <div class="nav-item dropdown active">
+                        <a href="#" class="nav-link dropdown-toggle active" data-bs-toggle="dropdown">Complaints</a>
+                        <div class="dropdown-menu border-0 shadow-sm m-0">
+                            <a href="{% url 'add_complaint' %}" class="dropdown-item">Add Complaint</a>
+                            <a href="{% url 'check_complaint' %}" class="dropdown-item active">Check Status</a>
+                        </div>
+                    </div>
+                    <a href="{% url 'user_feedback' %}" class="nav-item nav-link">Feedback</a>
+                </div>
+                <a href="{% url 'index' %}" class="btn btn-danger px-4 d-none d-lg-block" style="border-radius: 0; line-height: 60px;">LOGOUT</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid page-header mb-5">
+        <div class="container text-center">
+            <h1 class="display-4 text-white fw-bold">Complaint Tracking</h1>
+            <p class="text-white-50">View real-time status of your submitted grievances</p>
+        </div>
+    </div>
+
+    <div class="container-xxl py-5">
+        <div class="container">
+            <div class="table-container shadow-sm">
+                <div class="bg-white p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 text-primary fw-bold">My Filed Complaints</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Type</th>
+                                <th>Suspect</th>
+                                <th>Date Filed</th>
+                                <th>Evidence</th>
+                                <th>Current Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for i in check %}
+                            <tr>
+                                <td class="fw-bold text-primary">#{{i.complaint_id}}</td>
+                                <td>{{i.Complaint_type}}</td>
+                                <td>{{i.suspect_name}}</td>
+                                <td>{{i.complaint_date}}</td>
+                                <td>
+                                    {% if i.Evidence %}
+                                        <a href="{{ i.Evidence.url }}" target="_blank" class="btn btn-sm btn-outline-primary" style="border-radius:0;">VIEW</a>
+                                    {% else %}
+                                        <span class="text-muted small">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td><span class="status-badge">{{i.status}}</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">No records found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid footer pt-4 mt-5 pb-4 text-center">
+        <p class="mb-0 small opacity-50">&copy; NyayaSetu Portal | National e-Governance Initiative</p>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        $(window).on('load', function () {
+            $('#spinner').addClass('fadeOut');
+        });
+        // Force hide after 2 seconds if load fails
+        setTimeout(function() {
+            $('#spinner').addClass('fadeOut');
+        }, 2000);
+    </script>
+</body>
+</html>

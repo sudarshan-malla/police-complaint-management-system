@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="utf-8" />
+    <title>Blockchain Integrity Audit | NyayaSetu Police Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    
+    <link rel="shortcut icon" href="{% static 'police/images/favicon.png' %}" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'police/vendors/mdi/css/materialdesignicons.min.css' %}" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --gov-blue: #002b5b;      
+            --gov-blue-dark: #001f3f; 
+            --gov-orange: #ff9933;     
+            --gov-gray: #f4f7f9;       
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--gov-gray); }
+
+        /* Unified Sidebar */
+        .sidebar { background: var(--gov-blue-dark) !important; min-height: 100vh; border-right: 4px solid var(--gov-orange); width: 260px; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.8) !important; padding: 15px 25px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .sidebar .nav-link:hover, .sidebar .nav-item.active .nav-link { background: rgba(255,255,255,0.1); color: var(--gov-orange) !important; }
+
+        /* Top Bar & Navbar */
+        .top-bar { background: #fdfdfd; border-bottom: 1px solid #ddd; font-size: 11px; padding: 5px 0; font-weight: 600; color: #666; }
+        .navbar { background: white !important; border-bottom: 1px solid #dee2e6; height: 70px; }
+
+        /* Audit Card Styling */
+        .audit-card { border: none; border-radius: 0; box-shadow: 0 5px 20px rgba(0,0,0,0.05); height: 100%; }
+        .audit-header { background: #f8f9fa; border-bottom: 1px solid #eee; padding: 15px 20px; font-weight: 700; color: var(--gov-blue); text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
+        
+        .block-label { font-weight: 700; color: #666; font-size: 10px; text-transform: uppercase; margin-bottom: 5px; display: block; }
+        .hash-box { 
+            font-family: 'Roboto Mono', monospace; 
+            background: #f1f3f5; 
+            border-left: 3px solid var(--gov-orange); 
+            font-size: 12px; 
+            color: var(--gov-blue-dark);
+            padding: 10px;
+            word-break: break-all;
+            margin-bottom: 20px;
+        }
+
+        .data-box { border: 2px solid #e9ecef; border-radius: 0; padding: 12px; background: white; margin-bottom: 20px; font-weight: 600; color: #333; }
+
+        .btn-fir { background: #28a745; color: white; font-weight: 700; border-radius: 0; padding: 12px 25px; border: none; transition: 0.3s; }
+        .btn-ncr { background: var(--gov-blue); color: white; font-weight: 700; border-radius: 0; padding: 12px 25px; border: none; transition: 0.3s; }
+        .btn-fir:hover, .btn-ncr:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        .footer { background: white; border-top: 1px solid #dee2e6; padding: 20px 0; font-size: 12px; }
+    </style>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+</head>
+<body>
+
+    {% csrf_token %} 
+    {% if messages %}
+        {% for message in messages %} 
+            <script>
+                swal({
+                    title: "{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}Error!{% else %}Success!{% endif %}",
+                    text: "{{message}}",
+                    icon: "{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}warning{% else %}success{% endif %}",
+                    button: "OK",
+                });
+            </script>
+        {% endfor %}
+    {% endif %}
+
+    <div class="top-bar d-none d-lg-block">
+        <div class="container-fluid d-flex justify-content-between px-4">
+            <div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" height="18" alt="">
+                <span class="ms-2">Ministry of Home Affairs | Digital Forensic & Integrity Cell</span>
+            </div>
+            <div class="text-muted fw-bold">BLOCKCHAIN VALIDATION SERVICE</div>
+        </div>
+    </div>
+
+    <div class="container-scroller d-flex">
+        <nav class="sidebar sidebar-offcanvas" id="sidebar">
+            <div class="text-center py-4 border-bottom border-secondary mb-3">
+                <h4 class="text-white fw-bold mb-0">NyayaSetu</h4>
+                <small class="text-white-50">Officer Portal</small>
+            </div>
+            <ul class="nav flex-column">
+                <li class="nav-item"><a class="nav-link" href="{% url 'police_dashboard' %}"><i class="mdi mdi-view-dashboard me-3"></i>Dashboard</a></li>
+                <li class="nav-item active"><a class="nav-link" href="{% url 'view_complient' %}"><i class="mdi mdi-shield-check me-3"></i>Data Verification</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'update_complient' %}"><i class="mdi mdi-update me-3"></i>Update Status</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'all_complaints' %}"><i class="mdi mdi-database me-3"></i>Archives</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'view_feedback' %}"><i class="mdi mdi-comment-account me-3"></i>Feedback</a></li>
+            </ul>
+        </nav>
+
+        <div class="container-fluid page-body-wrapper p-0">
+            <nav class="navbar d-flex flex-row px-4 shadow-sm">
+                <div class="d-flex align-items-center">
+                    <button class="btn p-0 me-3" type="button" data-toggle="minimize"><i class="mdi mdi-menu fs-4"></i></button>
+                    <h5 class="mb-0 fw-bold text-dark">Immutable Record Verification</h5>
+                </div>
+                <div class="ms-auto"><a href="{% url 'index' %}" class="btn btn-dark btn-sm rounded-0 px-3 fw-bold">SECURE EXIT</a></div>
+            </nav>
+
+            <div class="main-panel">
+                <div class="content-wrapper p-4">
+                    
+                    <div class="alert alert-info border-0 rounded-0 d-flex align-items-center shadow-sm mb-4" role="alert">
+                        <i class="mdi mdi-information-outline fs-4 me-3"></i>
+                        <div>
+                            <strong>Data Integrity Check:</strong> Please compare the Portal Data against the Blockchain Hashes. If they match, proceed with official filing.
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card audit-card">
+                                <div class="audit-header d-flex align-items-center">
+                                    <i class="mdi mdi-link-variant me-2"></i> Private Ledger Hashes
+                                </div>
+                                <div class="card-body">
+                                    <label class="block-label">Block 01: Suspect Identity Hash</label>
+                                    <div class="hash-box">{{i.suspect_block_chain}}</div>
+
+                                    <label class="block-label">Block 02: Complaint Category Hash</label>
+                                    <div class="hash-box">{{i.Complaint_type_block_chain}}</div>
+
+                                    <label class="block-label">Block 03: Temporal Timestamp Hash</label>
+                                    <div class="hash-box">{{i.Approx_date_block_chain}}</div>
+
+                                    <label class="block-label">Block 04: Geo-Location Hash</label>
+                                    <div class="hash-box">{{i.occured_place_block_chain}}</div>
+
+                                    <label class="block-label">Block 05: Evidence Metadata Hash</label>
+                                    <div class="hash-box">{{i.Evidence_block_chain}}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card audit-card" style="border-top: 4px solid var(--gov-orange);">
+                                <div class="audit-header d-flex align-items-center">
+                                    <i class="mdi mdi-text-box-search me-2"></i> Portal Record Data
+                                </div>
+                                <div class="card-body">
+                                    <label class="block-label">Suspect Name</label>
+                                    <div class="data-box">{{i.suspect_name}}</div>
+
+                                    <label class="block-label">Nature of Crime</label>
+                                    <div class="data-box">{{i.Complaint_type}}</div>
+
+                                    <label class="block-label">Filing Date</label>
+                                    <div class="data-box">{{i.Approx_date}}</div>
+
+                                    <label class="block-label">Incident Location</label>
+                                    <div class="data-box">{{i.occured_place}}</div>
+
+                                    <label class="block-label">Evidence URI</label>
+                                    <div class="data-box text-primary small">{{i.Evidence.url}}</div>
+
+                                    <div class="row g-2 mt-4">
+                                        <div class="col-6">
+                                            <a href="{% url 'fill_FIR' i.complaint_id %}" class="w-100">
+                                                <button class="btn btn-fir w-100">REGISTER AS FIR</button>
+                                            </a>
+                                        </div>
+                                        <div class="col-6">
+                                            <a href="{% url 'fill_NCR' i.complaint_id %}" class="w-100">
+                                                <button class="btn btn-ncr w-100">REGISTER AS NCR</button>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="footer mt-auto">
+                    <div class="container-fluid px-4 text-center">
+                        <span class="text-muted">© 2024 NyayaSetu.in | Cryptographic Audit Management System</span>
+                    </div>
+                </footer>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'police/vendors/js/vendor.bundle.base.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'police/js/off-canvas.js' %}"></script>
+    <script src="{% static 'police/js/template.js' %}"></script>
+</body>
+</html>

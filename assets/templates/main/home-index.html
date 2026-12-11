@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="utf-8">
+    <title>NyayaSetu | National Police Complaint Portal</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Heebo:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link href="{% static 'main/lib/animate/animate.min.css' %}" rel="stylesheet">
+    <link href="{% static 'main/lib/owlcarousel/assets/owl.carousel.min.css' %}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --gov-blue: #002b5b;      /* Deep Navy */
+            --gov-blue-dark: #001f3f; /* Darker Slate */
+            --gov-orange: #ff9933;     /* Saffron Accents */
+            --gov-gray: #f4f7f9;       /* Light Background */
+            --text-dark: #333333;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--gov-gray); color: var(--text-dark); }
+        
+        /* Top Govt Bar */
+        .top-bar {
+            background: #fdfdfd;
+            border-bottom: 1px solid #ddd;
+            font-size: 12px;
+            padding: 5px 0;
+            font-weight: 500;
+        }
+
+        /* Navbar Enhancements */
+        .navbar {
+            border-bottom: 3px solid var(--gov-orange);
+            background: #fff !important;
+        }
+        .navbar-brand h2 {
+            font-weight: 700;
+            letter-spacing: -1px;
+            color: var(--gov-blue) !important;
+        }
+        .nav-link {
+            font-weight: 500;
+            color: var(--gov-blue) !important;
+            text-transform: uppercase;
+            font-size: 14px;
+            padding: 20px 15px !important;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--gov-orange) !important;
+            background: #f8f9fa;
+        }
+
+        /* Sharp Buttons */
+        .btn-primary {
+            background-color: var(--gov-blue);
+            border: none;
+            border-radius: 0; /* Sharp corners for authority */
+            padding: 12px 25px;
+            font-weight: 600;
+        }
+        .btn-primary:hover { background-color: var(--gov-blue-dark); }
+
+        /* Hero / Carousel */
+        .header-carousel .owl-carousel-item {
+            height: 600px;
+        }
+        .hero-overlay {
+            background: linear-gradient(to right, rgba(0, 43, 91, 0.9), rgba(0, 43, 91, 0.2));
+        }
+
+        /* Service Cards */
+        .service-item {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+            height: 100%;
+            border-top: 4px solid var(--gov-blue);
+        }
+        .service-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border-top: 4px solid var(--gov-orange);
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--gov-blue-dark) !important;
+            border-top: 5px solid var(--gov-orange);
+        }
+
+        /* 3D Floating Effect for Images */
+        .img-3d {
+            filter: drop-shadow(10px 10px 20px rgba(0,0,0,0.2));
+            border: 8px solid white;
+        }
+
+        .stat-card {
+            background: var(--gov-blue);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    {% csrf_token %}
+
+    <div class="top-bar d-none d-lg-block">
+        <div class="container d-flex justify-content-between">
+            <div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" height="20" alt="">
+                <span class="ms-2">Government of India | Ministry of Home Affairs</span>
+            </div>
+            <div>
+                <a href="#" class="text-dark me-3">Skip to main content</a>
+                <a href="#" class="text-dark">A- | A | A+</a>
+            </div>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg sticky-top p-0">
+        <div class="container">
+            <a href="{% url 'index' %}" class="navbar-brand d-flex align-items-center">
+                <h2 class="m-0 text-primary">
+                    <i class="fas fa-shield-alt me-2"></i>NyayaSetu
+                </h2>
+            </a>
+            <button class="navbar-toggler me-4" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav ms-auto">
+                    <a href="{% url 'index' %}" class="nav-item nav-link active">Home</a>
+                    <a href="{% url 'police_login' %}" class="nav-item nav-link">Police Login</a>
+                    <a href="{% url 'user_login' %}" class="nav-item nav-link">User Login</a>
+                    <a href="{% url 'about' %}" class="nav-item nav-link">Portal Info</a>
+                    <a href="{% url 'contact' %}" class="nav-item nav-link">Helpdesk</a>
+                </div>
+                <a href="{% url 'user_register' %}" class="btn btn-primary d-none d-lg-block ms-3">
+                    CITIZEN REGISTRATION <i class="fa fa-user-plus ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid p-0 mb-5">
+        <div class="owl-carousel header-carousel position-relative">
+            <div class="owl-carousel-item position-relative">
+                <img class="img-fluid w-100 h-100" src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&q=80&w=1600" style="object-fit: cover;" alt="Justice">
+                <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center hero-overlay">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-lg-7">
+                                <h5 class="text-white text-uppercase mb-3 animated slideInDown" style="letter-spacing: 3px; color: var(--gov-orange) !important;">Secure Digital Filing</h5>
+                                <h1 class="display-4 text-white mb-4 animated slideInDown">Justice at your fingertips. Lodge complaints 24/7.</h1>
+                                <p class="text-white mb-4 pb-2 fs-5">NyayaSetu provides a bridge between citizens and law enforcement, ensuring transparency and accountability in the legal process.</p>
+                                <a href="{% url 'user_register' %}" class="btn btn-primary py-3 px-5 me-3 animated slideInLeft">File a Complaint</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="owl-carousel-item position-relative">
+                <img class="img-fluid w-100 h-100" src="https://images.unsplash.com/photo-1507925921958-8a62f3d1a50d?auto=format&fit=crop&q=80&w=1600" style="object-fit: cover;" alt="Digital Security">
+                <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center hero-overlay">
+                    <div class="container">
+                        <div class="row">
+                            <div class="col-lg-7">
+                                <h5 class="text-white text-uppercase mb-3 animated slideInDown" style="letter-spacing: 3px; color: var(--gov-orange) !important;">Cyber Security Awareness</h5>
+                                <h1 class="display-4 text-white mb-4 animated slideInDown">Stay Safe in the Digital World.</h1>
+                                <p class="text-white mb-4 pb-2 fs-5">Report online fraud, identity theft, and cyber harassment immediately through our specialized cyber wing module.</p>
+                                <a href="{% url 'about' %}" class="btn btn-light py-3 px-5 animated slideInLeft">Safety Guidelines</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mb-4">
+        <div class="bg-white border p-2 d-flex align-items-center">
+            <span class="badge bg-danger me-3 p-2">LATEST UPDATES</span>
+            <marquee class="text-dark font-weight-bold">Citizens are advised not to share OTPs with anyone claiming to be from the police department. | New guidelines for cybercrime reporting updated for 2024. | Portal maintenance scheduled for Sunday 2 AM - 4 AM.</marquee>
+        </div>
+    </div>
+
+    <div class="container-xxl py-5">
+        <div class="container">
+            <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
+                <h6 class="section-title bg-gray text-center text-primary px-3">Our Modules</h6>
+                <h1 class="mb-5">Citizen Services</h1>
+            </div>
+            <div class="row g-4">
+                <div class="col-lg-4 col-sm-6 wow fadeInUp" data-wow-delay="0.1s">
+                    <div class="service-item text-center p-5">
+                        <i class="fa fa-3x fa-file-invoice text-primary mb-4"></i>
+                        <h5 class="mb-3">Register Complaint</h5>
+                        <p>Quickly lodge your FIR or complaint through our secure, step-by-step digital form.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-sm-6 wow fadeInUp" data-wow-delay="0.3s">
+                    <div class="service-item text-center p-5">
+                        <i class="fa fa-3x fa-search-location text-primary mb-4"></i>
+                        <h5 class="mb-3">Track Status</h5>
+                        <p>Check the real-time progress of your application and see which officer is handling your case.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-sm-6 wow fadeInUp" data-wow-delay="0.5s">
+                    <div class="service-item text-center p-5">
+                        <i class="fa fa-3x fa-user-shield text-primary mb-4"></i>
+                        <h5 class="mb-3">Police Directory</h5>
+                        <p>Access contact details of nodal officers and police stations across all districts.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid bg-white py-5 my-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <h2 class="text-white">50K+</h2>
+                        <small>Complaints Resolved</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card" style="background: #004080;">
+                        <h2 class="text-white">24/7</h2>
+                        <small>Online Monitoring</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <h2 class="text-white">100%</h2>
+                        <small>Digital Transparency</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card" style="background: #004080;">
+                        <h2 class="text-white">725</h2>
+                        <small>Districts Connected</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid footer text-light pt-5 mt-5 wow fadeIn" data-wow-delay="0.1s">
+        <div class="container py-5">
+            <div class="row g-5">
+                <div class="col-lg-4">
+                    <h4 class="text-white mb-3">About NyayaSetu</h4>
+                    <p class="small text-white-50">NyayaSetu is a centralized initiative by the Ministry of Home Affairs to streamline police-citizen interaction through robust digital infrastructure. Dedicated to providing a safe and crime-free environment for all.</p>
+                    <img src="https://www.digitalindia.gov.in/writereaddata/files/digital-india-logo.png" height="50" class="bg-white p-1" alt="Digital India">
+                </div>
+                <div class="col-lg-2">
+                    <h4 class="text-white mb-3">Quick Links</h4>
+                    <a class="btn btn-link" href="{% url 'about' %}">About Portal</a>
+                    <a class="btn btn-link" href="{% url 'contact' %}">Contact Us</a>
+                    <a class="btn btn-link" href="#">Privacy Policy</a>
+                    <a class="btn btn-link" href="#">Terms of Use</a>
+                </div>
+                <div class="col-lg-3">
+                    <h4 class="text-white mb-3">Emergency Contact</h4>
+                    <p class="mb-2"><i class="fa fa-phone-alt me-3"></i>National Helpline: 112</p>
+                    <p class="mb-2"><i class="fa fa-laptop me-3"></i>Cyber Helpline: 1930</p>
+                    <p class="mb-2"><i class="fa fa-envelope me-3"></i>support@nyayasetu.gov.in</p>
+                </div>
+                <div class="col-lg-3">
+                    <h4 class="text-white mb-3">Newsletter</h4>
+                    <p>Receive safety alerts and portal updates.</p>
+                    <div class="position-relative mx-auto" style="max-width: 400px;">
+                        <input class="form-control border-0 w-100 py-3 ps-4 pe-5" type="text" placeholder="Your email">
+                        <button type="button" class="btn btn-primary py-2 position-absolute top-0 end-0 mt-2 me-2">Join</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container border-top border-secondary py-4">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0">&copy; 2024 NyayaSetu. Content Owned by Ministry of Home Affairs, Government of India.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <p class="mb-0 small">Last Updated: Oct 2023 | Visitors: 1,245,678</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'main/lib/wow/wow.min.js' %}"></script>
+    <script src="{% static 'main/lib/owlcarousel/owl.carousel.min.js' %}"></script>
+    <script>
+        $(document).ready(function(){
+            $(".header-carousel").owlCarousel({
+                autoplay: true,
+                smartSpeed: 1500,
+                items: 1,
+                dots: true,
+                loop: true,
+                nav : true,
+                navText : [
+                    '<i class="bi bi-chevron-left"></i>',
+                    '<i class="bi bi-chevron-right"></i>'
+                ]
+            });
+        });
+    </script>
+</body>
+</html>

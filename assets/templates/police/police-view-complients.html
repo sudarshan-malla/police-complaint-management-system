@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="utf-8" />
+    <title>Verification Desk | Officer Command Center</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    
+    <link rel="shortcut icon" href="{% static 'police/images/favicon.png' %}" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'police/vendors/mdi/css/materialdesignicons.min.css' %}" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --gov-blue: #002b5b;      
+            --gov-blue-dark: #001f3f; 
+            --gov-orange: #ff9933;     
+            --gov-gray: #f4f7f9;       
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--gov-gray); }
+
+        /* Sidebar Styling - Unified */
+        .sidebar { background: var(--gov-blue-dark) !important; min-height: 100vh; border-right: 4px solid var(--gov-orange); width: 260px; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.8) !important; padding: 15px 25px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .sidebar .nav-link:hover, .sidebar .nav-item.active .nav-link { background: rgba(255,255,255,0.1); color: var(--gov-orange) !important; }
+
+        /* Navbar & Top Bar */
+        .top-bar { background: #fdfdfd; border-bottom: 1px solid #ddd; font-size: 11px; padding: 5px 0; font-weight: 600; color: #666; }
+        .navbar { background: white !important; border-bottom: 1px solid #dee2e6; height: 70px; }
+
+        /* Table & Action Styling */
+        .verification-card { border: none; border-radius: 0; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        .table thead { background-color: var(--gov-blue); color: white; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; }
+        .table thead th { border: none; padding: 15px; }
+        .table tbody td { padding: 12px 15px; vertical-align: middle; font-size: 13px; color: #444; border-color: #eee; }
+        
+        .btn-verify { background: #28a745; color: white; font-weight: 700; border-radius: 0; font-size: 11px; padding: 6px 12px; }
+        .btn-discard { background: #dc3545; color: white; font-weight: 700; border-radius: 0; font-size: 11px; padding: 6px 12px; }
+        .btn-view-evidence { border: 1px solid var(--gov-blue); color: var(--gov-blue); font-weight: 700; border-radius: 0; font-size: 11px; }
+        .btn-view-evidence:hover { background: var(--gov-blue); color: white; }
+
+        .pagination .page-link { color: var(--gov-blue); border-radius: 0 !important; }
+        .pagination .page-item.active .page-link { background-color: var(--gov-blue); border-color: var(--gov-blue); }
+
+        .footer { background: white; border-top: 1px solid #dee2e6; padding: 20px 0; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar d-none d-lg-block">
+        <div class="container-fluid d-flex justify-content-between px-4">
+            <div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" height="18" alt="">
+                <span class="ms-2">Ministry of Home Affairs | Verification Desk (Unit 04)</span>
+            </div>
+            <div>Secure Personnel Network Access</div>
+        </div>
+    </div>
+
+    <div class="container-scroller d-flex">
+        <nav class="sidebar sidebar-offcanvas" id="sidebar">
+            <div class="text-center py-4 border-bottom border-secondary mb-3">
+                <h4 class="text-white fw-bold mb-0">NyayaSetu</h4>
+                <small class="text-white-50 text-uppercase">Officer Dashboard</small>
+            </div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'police_dashboard' %}">
+                        <i class="mdi mdi-view-dashboard me-3 text-warning"></i>
+                        <span class="menu-title">Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item active">
+                    <a class="nav-link" href="{% url 'view_complient' %}">
+                        <i class="mdi mdi-file-document-outline me-3"></i>
+                        <span class="menu-title">View Complaints</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'update_complient' %}">
+                        <i class="mdi mdi-update me-3"></i>
+                        <span class="menu-title">Update Status</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'all_complaints' %}">
+                        <i class="mdi mdi-archive me-3 text-warning"></i>
+                        <span class="menu-title">Archives</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'view_feedback' %}">
+                        <i class="mdi mdi-comment-account me-3 text-warning"></i>
+                        <span class="menu-title">View Feedback</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="container-fluid page-body-wrapper p-0">
+            <nav class="navbar d-flex flex-row px-4 shadow-sm">
+                <div class="d-flex align-items-center">
+                    <button class="btn p-0 me-3" type="button" data-toggle="minimize">
+                        <i class="mdi mdi-menu fs-4"></i>
+                    </button>
+                    <h5 class="mb-0 fw-bold text-dark">Complaint Verification Desk</h5>
+                </div>
+                <div class="ms-auto">
+                    <a href="{% url 'index' %}" class="btn btn-dark btn-sm rounded-0 px-3 fw-bold">
+                        <i class="mdi mdi-power me-1 text-danger"></i> DISCONNECT
+                    </a>
+                </div>
+            </nav>
+
+            <div class="main-panel">
+                <div class="content-wrapper p-4">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="card verification-card">
+                                <div class="card-body p-0">
+                                    <div class="p-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+                                        <h6 class="mb-0 fw-bold text-primary text-uppercase">Pending for Official Verification</h6>
+                                        <span class="text-muted small">Unit: Regional Cyber Cell</span>
+                                    </div>
+                                    
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Suspect Info</th>
+                                                    <th>Type</th>
+                                                    <th style="width: 200px;">Description</th>
+                                                    <th>Urgency</th>
+                                                    <th>Contact</th>
+                                                    <th>Approx Date</th>
+                                                    <th>Location</th>
+                                                    <th>Evidence</th>
+                                                    <th class="text-center">Verification Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for i in a %}
+                                                <tr>
+                                                    <td class="fw-bold">{{ i.suspect_name }}</td>
+                                                    <td><span class="text-muted">{{ i.Complaint_type }}</span></td>
+                                                    <td><small class="text-dark">{{ i.complaint_description|truncatewords:15 }}</small></td>
+                                                    <td>
+                                                        {% if i.urgency_level == "High" %}
+                                                            <span class="badge bg-danger rounded-0 px-2 py-1">CRITICAL</span>
+                                                        {% elif i.urgency_level == "Medium" %}
+                                                            <span class="badge bg-warning text-dark rounded-0 px-2 py-1">MEDIUM</span>
+                                                        {% else %}
+                                                            <span class="badge bg-success rounded-0 px-2 py-1">ROUTINE</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td><span class="badge bg-light text-dark border rounded-0">{{ i.landmark }}</span></td>
+                                                    <td>{{ i.Approx_date }}</td>
+                                                    <td><i class="mdi mdi-map-marker text-danger"></i> {{ i.occured_place }}</td>
+                                                    <td>
+                                                        {% if i.Evidence %}
+                                                            <a href="{{ i.Evidence.url }}" target="_blank" class="btn btn-sm btn-view-evidence px-3">
+                                                                VIEW
+                                                            </a>
+                                                        {% else %}
+                                                            <small class="text-muted">NO FILE</small>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <div class="btn-group-vertical">
+                                                            <a href="{% url 'register' i.complaint_id %}" class="btn btn-verify mb-1">
+                                                                VERIFY CASE
+                                                            </a>
+                                                            <a href="{% url 'discard' i.complaint_id %}" class="btn btn-discard">
+                                                                DISCARD
+                                                            </a>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                {% empty %}
+                                                <tr>
+                                                    <td colspan="9" class="text-center py-5 text-muted">
+                                                        <i class="mdi mdi-checkbox-marked-circle-outline fs-1 opacity-25"></i>
+                                                        <p class="mt-2">No new complaints awaiting verification.</p>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="p-4 border-top">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <p class="text-muted small mb-0">Record Entry: {{ a.number }} of {{ a.paginator.num_pages }}</p>
+                                            <nav>
+                                                <ul class="pagination pagination-sm mb-0">
+                                                    {% if a.has_previous %}
+                                                    <li class="page-item"><a class="page-link" href="?page={{ a.previous_page_number }}">Prev</a></li>
+                                                    {% endif %}
+                                                    {% for num in a.paginator.page_range %}
+                                                        <li class="page-item {% if num == a.number %}active{% endif %}">
+                                                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                                        </li>
+                                                    {% endfor %}
+                                                    {% if a.has_next %}
+                                                    <li class="page-item"><a class="page-link" href="?page={{ a.next_page_number }}">Next</a></li>
+                                                    {% endif %}
+                                                </ul>
+                                            </nav>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="footer mt-auto">
+                    <div class="container-fluid px-4">
+                        <div class="d-sm-flex justify-content-between">
+                            <span class="text-muted">© 2024 NyayaSetu Portal | National e-Governance Mission</span>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'police/vendors/js/vendor.bundle.base.js' %}"></script>
+    <script src="{% static 'police/js/off-canvas.js' %}"></script>
+    <script src="{% static 'police/js/template.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="utf-8">
+    <title>My Digital Profile | NyayaSetu</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    
+    <link href="{% static 'main/img/favicon.ico' %}" rel="icon">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Heebo:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link href="{% static 'main/lib/animate/animate.min.css'%}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --gov-blue: #002b5b;      
+            --gov-blue-dark: #001f3f; 
+            --gov-orange: #ff9933;     
+            --gov-gray: #f4f7f9;       
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--gov-gray); color: #333; }
+        
+        /* Unified Top Bar & Navbar */
+        .top-bar { background: #fdfdfd; border-bottom: 1px solid #ddd; font-size: 12px; padding: 5px 0; font-weight: 500; }
+        .navbar { border-bottom: 3px solid var(--gov-orange); background: #fff !important; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .navbar-brand h2 { font-weight: 700; color: var(--gov-blue) !important; margin: 0; }
+        .nav-link { font-weight: 500; color: var(--gov-blue) !important; text-transform: uppercase; font-size: 13px; padding: 20px 15px !important; }
+        .nav-link.active { color: var(--gov-orange) !important; font-weight: 700; }
+
+        /* Profile Card Styling */
+        .profile-container {
+            background: white;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+            margin-top: -60px;
+        }
+        .profile-header-accent {
+            background: linear-gradient(135deg, var(--gov-blue-dark) 0%, var(--gov-blue) 100%);
+            padding: 40px;
+            color: white;
+        }
+        .profile-pic-wrapper {
+            border: 5px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: inline-block;
+            border-radius: 50%;
+        }
+
+        /* Form Styling */
+        .form-label { font-weight: 700; color: var(--gov-blue); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-control { border-radius: 0; border: 2px solid #e9ecef; padding: 12px; font-size: 0.95rem; }
+        .form-control:focus { border-color: var(--gov-blue); box-shadow: none; background: #fcfdfe; }
+
+        .btn-update {
+            background-color: var(--gov-blue);
+            color: white; border-radius: 0; font-weight: 700;
+            padding: 15px 40px; border: none; text-transform: uppercase;
+            transition: 0.3s;
+        }
+        .btn-update:hover { background-color: var(--gov-orange); color: white; }
+
+        .page-header {
+            background: linear-gradient(rgba(0, 43, 91, .9), rgba(0, 43, 91, .9)), url('https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&q=80&w=1600');
+            background-size: cover; padding: 80px 0;
+        }
+
+        .footer { background: var(--gov-blue-dark) !important; border-top: 5px solid var(--gov-orange); color: rgba(255,255,255,0.7); }
+        .btn-logout { background: #d9534f; color: white; border: none; font-weight: 700; padding: 20px 30px; border-radius: 0; text-transform: uppercase; font-size: 14px; }
+    </style>
+
+    <script type="text/javascript"> 
+        function loginvalidation(){ 
+            var mailformat = /^\w+([\.-]?\w+)@\w+([\.-]?\w+)(\.\w{2,3})+$/; 
+            var NamE = document.myform.username1;
+            var Email = document.myform.email;
+            var Pass = document.myform.password;
+            var Phone = document.myform.phonenumber;
+            var City = document.myform.city;
+
+            if (NamE.value==""){ alert("Please Enter Your Name"); NamE.focus(); return false; } 
+            if (Email.value==""){ alert("Please Enter Email"); Email.focus(); return false; }  
+            if (!Email.value.match(mailformat)){ alert("Invalid Email format"); Email.focus(); return false; }
+            if (Pass.value==""){ alert("Please Enter Password"); Pass.focus(); return false; } 
+            if (Phone.value=="" || Phone.value.length != 10){ alert("Please Enter a valid 10-digit Mobile Number"); Phone.focus(); return false; } 
+            if (City.value==""){ alert("Please Enter City"); City.focus(); return false; }
+            return true;    
+        } 
+    </script>
+</head>
+<body>
+    {% csrf_token %} 
+    {% if messages %}
+        {% for message in messages %} 
+            <script>
+                swal({
+                    title: "{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}Error!{% else %}Success!{% endif %}",
+                    text: "{{message}}",
+                    icon: "{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}warning{% else %}success{% endif %}",
+                    button: "OK",
+                });
+            </script>
+        {% endfor %}
+    {% endif %}
+
+    <div class="top-bar d-none d-lg-block">
+        <div class="container d-flex justify-content-between">
+            <div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" height="20" alt="Emblem">
+                <span class="ms-2">Government of India | Citizen Identification Module</span>
+            </div>
+            <div class="text-muted small"><i class="fa fa-lock me-1"></i> SSL Secured Interface</div>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg sticky-top p-0">
+        <div class="container">
+            <a href="{% url 'user_index' %}" class="navbar-brand d-flex align-items-center">
+                <h2><i class="fas fa-shield-alt me-2"></i>NyayaSetu</h2>
+            </a>
+            <button class="navbar-toggler me-4" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav ms-auto p-4 p-lg-0">
+                    <a href="{% url 'user_index' %}" class="nav-item nav-link">Home</a>
+                    <a href="{% url 'user_profile' %}" class="nav-item nav-link active">My Profile</a>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Complaints</a>
+                        <div class="dropdown-menu border-0 shadow-sm m-0">
+                            <a href="{% url 'add_complaint' %}" class="dropdown-item">Add Complaint</a>
+                            <a href="{% url 'check_complaint' %}" class="dropdown-item">Check Status</a>
+                        </div>
+                    </div>
+                    <a href="{% url 'user_feedback' %}" class="nav-item nav-link">Feedback</a>
+                </div>
+                <a href="{% url 'index' %}" class="btn btn-logout d-none d-lg-block">LogOut <i class="fa fa-sign-out-alt ms-2"></i></a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid page-header mb-5">
+        <div class="container text-center">
+            <h1 class="display-4 text-white animated slideInDown fw-bold">User Information</h1>
+            <p class="text-white-50">Manage your digital identity and contact preferences</p>
+        </div>
+    </div>
+
+    <div class="container-xxl py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="profile-container">
+                        <div class="profile-header-accent text-center">
+                            <div class="profile-pic-wrapper mb-3">
+                                <img width="150" height="150" class="rounded-circle shadow" src="media/{{j.user_pic}}" style="object-fit: cover;" alt="User Photo">
+                            </div>
+                            <h3 class="mb-0 fw-bold">{{j.user_name}}</h3>
+                            <p class="opacity-75 small text-uppercase letter-spacing-1">Verified Portal User</p>
+                        </div>
+
+                        <div class="p-4 p-lg-5">
+                            <form method="POST" action="" enctype="multipart/form-data" onsubmit="return loginvalidation()" name="myform">
+                                {% csrf_token %}
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Full Legal Name</label>
+                                        <input class="form-control" type="text" name="username1" value="{{j.user_name}}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Primary Email Address</label>
+                                        <input class="form-control" type="email" name="email" value="{{j.user_email}}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Registered Mobile Number</label>
+                                        <input class="form-control" type="tel" name="phonenumber" value="{{j.user_phone}}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Current Location (City)</label>
+                                        <input class="form-control" type="text" name="city" value="{{j.user_city}}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Update Login Password</label>
+                                        <input class="form-control" type="password" name="password" value="{{j.user_password}}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Update Profile Picture</label>
+                                        <input class="form-control" name="userphoto" type="file" accept="image/*">
+                                    </div>
+                                    
+                                    <div class="col-12 text-center mt-5">
+                                        <button type="submit" class="btn btn-update">
+                                            <i class="fa fa-save me-2"></i> Commit Updates
+                                        </button>
+                                        <div class="mt-4 p-3 bg-light border-start border-4 border-primary">
+                                            <p class="small text-muted mb-0"><i class="fa fa-info-circle me-1"></i> Changes to legal name or contact details may require secondary verification by the portal administrator.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid footer pt-5 mt-5">
+        <div class="container py-4 border-top border-secondary text-center">
+            <p class="mb-0 small">&copy; NyayaSetu.in | Content Managed by Ministry of Home Affairs | GIGW Compliant</p>
+        </div>
+    </div>
+
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top" style="border-radius:0;"><i class="bi bi-arrow-up"></i></a>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'main/lib/wow/wow.min.js'%}"></script>
+    <script src="{% static 'main/js/main.js'%}"></script>
+    <script>
+        $(window).on('load', function () {
+            if ($('#spinner').length > 0) {
+                $('#spinner').fadeOut('slow');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="utf-8">
+    <title>Police Internal Portal | NyayaSetu</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    
+    <link href="{% static 'main/img/favicon.ico' %}" rel="icon">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Heebo:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link href="{% static 'main/lib/animate/animate.min.css' %}" rel="stylesheet">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --gov-blue: #002b5b;      /* Deep Navy */
+            --gov-blue-dark: #001f3f; /* Darker Slate */
+            --gov-orange: #ff9933;     /* Saffron Accents */
+            --gov-gray: #f4f7f9;       /* Light Background */
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--gov-gray);
+            overflow-x: hidden;
+        }
+        
+        /* Top Govt Bar */
+        .top-bar {
+            background: #ffffff;
+            border-bottom: 1px solid #ddd;
+            font-size: 12px;
+            padding: 5px 0;
+            font-weight: 500;
+        }
+
+        /* Navbar Enhancements */
+        .navbar {
+            border-bottom: 3px solid var(--gov-orange);
+            background: #fff !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar-brand h2 {
+            font-weight: 700;
+            color: var(--gov-blue) !important;
+        }
+
+        /* Login Container Styling */
+        .login-card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 0;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .login-sidebar {
+            background: linear-gradient(135deg, var(--gov-blue-dark) 0%, var(--gov-blue) 100%);
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Form Controls */
+        .form-label {
+            font-weight: 600;
+            color: var(--gov-blue);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+        .form-control {
+            border-radius: 0;
+            border: 2px solid #e9ecef;
+            padding: 12px;
+            transition: all 0.3s;
+        }
+        .form-control:focus {
+            border-color: var(--gov-blue);
+            box-shadow: none;
+            background-color: #f8f9ff;
+        }
+
+        .btn-login {
+            background-color: var(--gov-blue);
+            color: white;
+            border-radius: 0;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 15px;
+            width: 100%;
+            border: none;
+            text-transform: uppercase;
+        }
+        .btn-login:hover {
+            background-color: var(--gov-blue-dark);
+            color: white;
+        }
+
+        /* Access Warning Badge */
+        .security-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: rgba(255, 153, 51, 0.1);
+            color: #d9534f;
+            border: 1px solid #ff9933;
+            font-weight: 700;
+            font-size: 11px;
+            margin-bottom: 20px;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--gov-blue-dark) !important;
+            border-top: 5px solid var(--gov-orange);
+        }
+    </style>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+</head>
+<body>
+    {% csrf_token %} 
+    {% if messages %}
+        {% for message in messages %} 
+            <script>
+                swal({
+                    title: "{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}Error!{% else %}Success!{% endif %}",
+                    text: "{{message}}",
+                    icon: "{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}warning{% else %}success{% endif %}",
+                    button: "OK",
+                });
+            </script>
+        {% endfor %}
+    {% endif %}
+
+<div class="top-bar d-none d-lg-block" style="background: #fdfdfd; border-bottom: 1px solid #ddd; font-size: 12px; padding: 5px 0; font-weight: 500;">
+    <div class="container d-flex justify-content-between">
+        <div>
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" height="20" alt="">
+            <span class="ms-2">Government of India | Ministry of Home Affairs</span>
+        </div>
+        <div class="text-muted">Protected Internal Network</div>
+    </div>
+</div>
+
+<nav class="navbar navbar-expand-lg sticky-top p-0" style="border-bottom: 3px solid #ff9933; background: #fff !important; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+    <div class="container">
+        <a href="{% url 'index' %}" class="navbar-brand d-flex align-items-center">
+            <h2 class="m-0 text-primary" style="font-weight: 700; color: #002b5b !important;">
+                <i class="fas fa-shield-alt me-2"></i>NyayaSetu
+            </h2>
+        </a>
+        <button class="navbar-toggler me-4" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarCollapse">
+            <div class="navbar-nav ms-auto">
+                <a href="{% url 'index' %}" class="nav-item nav-link">Home</a>
+                <a href="{% url 'police_login' %}" class="nav-item nav-link active">Police Login</a>
+                <a href="{% url 'user_login' %}" class="nav-item nav-link">User Login</a>
+                <a href="{% url 'about' %}" class="nav-item nav-link">Portal Info</a>
+                <a href="{% url 'contact' %}" class="nav-item nav-link">Helpdesk</a>
+            </div>
+            <a href="{% url 'user_register' %}" class="btn btn-primary d-none d-lg-block ms-3" style="background-color: #002b5b; border-radius: 0; font-weight: 600;">
+                CITIZEN REGISTRATION <i class="fa fa-user-plus ms-2"></i>
+            </a>
+        </div>
+    </div>
+</nav>
+
+    <div class="container-fluid py-5" style="min-height: 80vh; background-image: url('https://www.transparenttextures.com/patterns/cubes.png');">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="login-card row g-0">
+                        <div class="col-lg-5 login-sidebar d-none d-lg-flex">
+                            <div class="mb-4">
+                                <i class="fas fa-shield-halved fa-4x text-white opacity-50"></i>
+                            </div>
+                            <h2 class="text-white mb-4">Official Police Personnel Access</h2>
+                            <p class="mb-4 opacity-75">This portal is intended for authorized Law Enforcement Officers only. Access is monitored and recorded under the IT Act.</p>
+                            
+                            <div class="d-flex mb-3">
+                                <i class="fa fa-check-circle mt-1 me-3"></i>
+                                <span>Manage pending FIRs and Complaints</span>
+                            </div>
+                            <div class="d-flex mb-3">
+                                <i class="fa fa-check-circle mt-1 me-3"></i>
+                                <span>Real-time case investigation updates</span>
+                            </div>
+                            <div class="d-flex">
+                                <i class="fa fa-check-circle mt-1 me-3"></i>
+                                <span>Centralized Database access</span>
+                            </div>
+
+                            <div class="mt-auto pt-5">
+                                <img src="https://images.unsplash.com/photo-1621243804936-775306a8f2e3?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Police Badge" class="img-fluid opacity-50 rounded" style="mix-blend-mode: overlay;">
+                            </div>
+                        </div>
+
+                        <div class="col-lg-7 p-5 bg-white">
+                            <div class="text-center mb-5">
+                                <div class="security-badge">
+                                    <i class="fa fa-lock me-2"></i> RESTRICTED ACCESS AREA
+                                </div>
+                                <h3 class="fw-bold text-dark">OFFICER AUTHENTICATION</h3>
+                                <p class="text-muted">Enter your departmental credentials to continue</p>
+                            </div>
+
+                            <form method="POST" action="">
+                                {% csrf_token %}
+                                <div class="mb-4">
+                                    <label class="form-label">Personnel ID / Username</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-2 border-end-0" style="border-radius:0;"><i class="fa fa-user text-primary"></i></span>
+                                        <input type="text" name="name" class="form-control" placeholder="EX: POL-984422" required>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label">Secure Password</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-2 border-end-0" style="border-radius:0;"><i class="fa fa-key text-primary"></i></span>
+                                        <input type="password" name="password" class="form-control" placeholder="••••••••••••" required>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="remember">
+                                        <label class="form-check-label small text-muted" for="remember">Remember this workstation</label>
+                                    </div>
+                                    <a href="#" class="small text-decoration-none fw-bold">Forgot Password?</a>
+                                </div>
+
+                                <button type="submit" class="btn btn-login mb-4 shadow-sm">
+                                    <i class="fa fa-sign-in-alt me-2"></i> AUTHORIZE LOGIN
+                                </button>
+
+                                <div class="alert alert-secondary border-0 small" style="border-radius: 0;">
+                                    <i class="fa fa-info-circle me-2"></i> <strong>IP Logged:</strong> Your current IP address is being recorded for security auditing purposes.
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid footer text-light pt-5 mt-5 wow fadeIn" data-wow-delay="0.1s">
+        <div class="container py-5">
+            <div class="row g-5">
+                <div class="col-lg-6">
+                    <h4 class="text-white mb-3">Departmental Support</h4>
+                    <p class="small text-white-50">For technical issues regarding Login or Personnel ID synchronization, contact the State Data Center (SDC) helpdesk at the extension below.</p>
+                    <div class="d-flex pt-2">
+                        <a class="btn btn-outline-light btn-social me-2" href=""><i class="fab fa-twitter"></i></a>
+                        <a class="btn btn-outline-light btn-social me-2" href=""><i class="fab fa-facebook-f"></i></a>
+                        <a class="btn btn-outline-light btn-social me-2" href=""><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <h4 class="text-white mb-3">Official Contact</h4>
+                    <p class="mb-2"><i class="fa fa-map-marker-alt me-3"></i>Police HQ, Surampalem</p>
+                    <p class="mb-2"><i class="fa fa-phone-alt me-3"></i>+91 7569066583 (Internal)</p>
+                    <p class="mb-2"><i class="fa fa-envelope me-3"></i>it-support@nyayasetu.gov.in</p>
+                </div>
+            </div>
+        </div>
+        <div class="container py-4 border-top border-secondary">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0 small">&copy; NyayaSetu.in | Official Law Enforcement Portal</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <div class="footer-menu">
+                        <a href="" class="small text-white-50 me-3">System Manual</a>
+                        <a href="" class="small text-white-50 me-3">Security Policy</a>
+                        <a href="" class="small text-white-50">Log Out</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top" style="border-radius:0;"><i class="bi bi-arrow-up"></i></a>
+
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'main/lib/wow/wow.min.js' %}"></script>
+    <script src="{% static 'main/js/main.js' %}"></script>
+</body>
+</html>

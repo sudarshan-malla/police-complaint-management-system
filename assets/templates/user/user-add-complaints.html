@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="utf-8">
+    <title>Add Complaint | NyayaSetu Citizen Portal</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    
+    <link href="{% static 'main/img/favicon.ico' %}" rel="icon">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Heebo:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link href="{% static 'main/lib/animate/animate.min.css'%}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --gov-blue: #002b5b;      
+            --gov-blue-dark: #001f3f; 
+            --gov-orange: #ff9933;     
+            --gov-gray: #f4f7f9;       
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--gov-gray); color: #333; }
+        
+        /* Unified Top Bar & Navbar */
+        .top-bar { background: #fdfdfd; border-bottom: 1px solid #ddd; font-size: 12px; padding: 5px 0; font-weight: 500; }
+        .navbar { border-bottom: 3px solid var(--gov-orange); background: #fff !important; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .navbar-brand h2 { font-weight: 700; color: var(--gov-blue) !important; margin: 0; }
+        .nav-link { font-weight: 500; color: var(--gov-blue) !important; text-transform: uppercase; font-size: 13px; padding: 20px 15px !important; }
+        .nav-link.active { color: var(--gov-orange) !important; font-weight: 700; }
+
+        /* Complaint Form Card */
+        .form-container { background: white; border: 1px solid #dee2e6; box-shadow: 0 10px 30px rgba(0,0,0,0.08); overflow: hidden; margin-top: -50px; }
+        .form-sidebar { background: linear-gradient(135deg, var(--gov-blue-dark) 0%, var(--gov-blue) 100%); color: white; padding: 40px; }
+        
+        .section-header { border-bottom: 2px solid var(--gov-orange); display: inline-block; padding-bottom: 5px; margin-bottom: 20px; font-weight: 700; color: var(--gov-blue); text-transform: uppercase; font-size: 0.9rem; }
+
+        /* Input Controls */
+        .form-label { font-weight: 700; color: var(--gov-blue-dark); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .form-control, .form-select { border-radius: 0; border: 2px solid #e9ecef; padding: 12px; font-size: 0.95rem; }
+        .form-control:focus { border-color: var(--gov-blue); box-shadow: none; background: #fcfdfe; }
+
+        .evidence-upload-box { border: 2px dashed var(--gov-blue); background: #f8f9ff; padding: 20px; text-align: center; }
+
+        .btn-submit { background-color: var(--gov-blue); color: white; border-radius: 0; font-weight: 700; padding: 15px 40px; border: none; text-transform: uppercase; width: 100%; transition: 0.3s; }
+        .btn-submit:hover { background-color: var(--gov-orange); color: white; }
+
+        .page-header { background: linear-gradient(rgba(0, 43, 91, .9), rgba(0, 43, 91, .9)), url('https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&q=80&w=1600'); background-size: cover; padding: 80px 0; }
+        .footer { background: var(--gov-blue-dark) !important; border-top: 5px solid var(--gov-orange); color: rgba(255,255,255,0.7); }
+    </style>
+
+    <script type="text/javascript"> 
+        function loginvalidation(){ 
+            var NamE = document.myform.suspectname;
+            var address1 = document.myform.complainttype;
+            var subject1 = document.myform.aproxdate; 
+            var NamE1 = document.myform.place; 
+            
+            if (NamE.value==""){ alert("Please Enter Suspect Name (Use 'Unknown' if not known)"); NamE.focus(); return false; }
+            if (address1.value==""){ alert("Please Enter Complaint type:"); address1.focus(); return false; }
+            if (subject1.value==""){ alert("Please Select Date:"); subject1.focus(); return false; } 
+            if (NamE1.value==""){ alert("Please Enter Location of the incident:"); NamE1.focus(); return false; } 
+            
+            return true;    
+        } 
+    </script>
+</head>
+<body>
+    {% csrf_token %} 
+
+    <div class="top-bar d-none d-lg-block">
+        <div class="container d-flex justify-content-between">
+            <div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" height="20" alt="Emblem">
+                <span class="ms-2">Government of India | National Crime Reporting Portal</span>
+            </div>
+            <div class="text-muted small"><i class="fa fa-shield-alt text-success me-1"></i> Secure Submission Enabled</div>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg sticky-top p-0">
+        <div class="container">
+            <a href="{% url 'user_index' %}" class="navbar-brand d-flex align-items-center">
+                <h2><i class="fas fa-shield-alt me-2"></i>NyayaSetu</h2>
+            </a>
+            <button class="navbar-toggler me-4" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav ms-auto p-4 p-lg-0">
+                    <a href="{% url 'user_index' %}" class="nav-item nav-link">Home</a>
+                    <a href="{% url 'user_profile' %}" class="nav-item nav-link">My Profile</a>
+                    <div class="nav-item dropdown active">
+                        <a href="#" class="nav-link dropdown-toggle active" data-bs-toggle="dropdown">Complaints</a>
+                        <div class="dropdown-menu border-0 shadow-sm m-0">
+                            <a href="{% url 'add_complaint' %}" class="dropdown-item active">Add Complaint</a>
+                            <a href="{% url 'check_complaint' %}" class="dropdown-item">Check Status</a>
+                        </div>
+                    </div>
+                    <a href="{% url 'user_feedback' %}" class="nav-item nav-link">Feedback</a>
+                </div>
+                <a href="{% url 'index' %}" class="btn px-lg-5 d-none d-lg-block" style="background: #d9534f; color:white; line-height: 60px; font-weight:700;">LOGOUT</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid page-header mb-5">
+        <div class="container text-center">
+            <h1 class="display-4 text-white animated slideInDown fw-bold">Incident Reporting</h1>
+            <p class="text-white-50">Please provide detailed information to help our officers investigate effectively.</p>
+        </div>
+    </div>
+
+    <div class="container-xxl py-5">
+        <div class="container">
+            <div class="form-container row g-0">
+                <div class="col-lg-4 form-sidebar d-none d-lg-flex flex-column">
+                    <h4 class="text-white mb-4">Submission Guide</h4>
+                    <div class="mb-4">
+                        <div class="d-flex mb-3">
+                            <i class="fa fa-info-circle text-warning mt-1 me-3"></i>
+                            <span class="small">Be as specific as possible regarding the location and time.</span>
+                        </div>
+                        <div class="d-flex mb-3">
+                            <i class="fa fa-paperclip text-warning mt-1 me-3"></i>
+                            <span class="small">Upload any photos, documents, or screenshots as evidence.</span>
+                        </div>
+                        <div class="d-flex mb-3">
+                            <i class="fa fa-user-secret text-warning mt-1 me-3"></i>
+                            <span class="small">If the suspect is unknown, simply enter "Unknown" in the field.</span>
+                        </div>
+                    </div>
+                    <div class="mt-auto">
+                        <div class="p-3 bg-white bg-opacity-10 border border-white border-opacity-25">
+                            <p class="x-small mb-0"><strong>Legal Note:</strong> Filing a false police report is a punishable offense under IPC Section 182 and 211.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8 p-5 bg-white">
+                    <form method="POST" action="" enctype="multipart/form-data" onsubmit="return loginvalidation()" name="myform">
+                        {% csrf_token %}
+
+<div class="section-header">Incident Basics</div>
+<input type="hidden" name="suspect_known" id="suspect_known" value="Unknown">
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <label class="form-label">Victim Name<span class="text-danger">*</span></label>
+        <input class="form-control" type="text" name="suspectname" id="suspectname" placeholder="Name of the victim" required>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Nature of Complaint</label>
+        <input class="form-control" type="text" name="complainttype" placeholder="e.g. Mobile Theft, Online Scam">
+    </div>
+</div>
+
+                        <div class="section-header">Time & Location</div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label">Approx. Date</label>
+                                <input class="form-control" type="date" name="aproxdate">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Approx. Time</label>
+                                <input class="form-control" type="time" name="incident_time">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Specific Location</label>
+                                <input class="form-control" type="text" name="place" placeholder="City / Area">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Contact Details for Follow-up<span class="text-danger">*</span></label>
+                                <input class="form-control" type="text" name="landmark" placeholder="Mobile number or Email" required>
+                            </div>
+                        </div>
+
+                        <div class="section-header">Evidence Submission</div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Evidence File<br> (Maybe Letter, Audio or Video) <span class="text-danger">*</span></label>
+                                <div class="evidence-upload-box">
+                                    <input class="form-control form-control-sm" type="file" name="evidence" id="evidence" required>
+                                    <p class="x-small text-muted mt-2 mb-0">PDF, JPG, PNG allowed (Max 5MB)</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Evidence Type</label>
+                                <select class="form-select" name="evidence_type">
+                                    <option>Image</option>
+                                    <option>Video</option>
+                                    <option>Audio</option>
+                                    <option>Document</option>
+                                    <option>None</option>
+                                </select>
+                                <div class="mt-3">
+                                    <label class="form-label">Urgency Level</label>
+                                    <select class="form-select" name="urgency">
+                                        <option>Low</option>
+                                        <option selected>Medium</option>
+                                        <option>High</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-header">Detailed Description<span class="text-danger">*</span></div>
+                        <div class="row g-3 mb-5">
+                            <div class="col-12">
+                                <textarea class="form-control" name="description" rows="5" placeholder="Please describe exactly what happened..." required></textarea>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-submit shadow-sm">
+                                    <i class="fa fa-paper-plane me-2"></i> Register Official Complaint
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid footer pt-5 mt-5">
+        <div class="container py-4 border-top border-secondary text-center">
+            <p class="mb-0 small text-white-50">&copy; NyayaSetu Portal | GIGW Compliant Submission System</p>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'main/js/main.js'%}"></script>
+    <script>
+        $(window).on('load', function () {
+            $('#spinner').fadeOut('slow');
+        });
+    </script>
+</body>
+</html>

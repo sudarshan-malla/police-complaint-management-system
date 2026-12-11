@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="utf-8">
+    <title>Citizen Login | NyayaSetu.in</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    
+    <link href="{% static 'main/img/favicon.ico' %}" rel="icon">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Heebo:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link href="{% static 'main/lib/animate/animate.min.css' %}" rel="stylesheet">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --gov-blue: #002b5b;      
+            --gov-blue-dark: #001f3f; 
+            --gov-orange: #ff9933;     
+            --gov-gray: #f4f7f9;       
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--gov-gray);
+        }
+        
+        /* Navbar Consistency */
+        .navbar {
+            border-bottom: 3px solid var(--gov-orange);
+            background: #fff !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Login Card */
+        .login-card {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 0;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-top: -50px; /* Overlap with header slightly */
+        }
+
+        .user-sidebar {
+            background: linear-gradient(135deg, #003366 0%, #00509d 100%);
+            color: white;
+            padding: 40px;
+        }
+
+        /* Form Styling */
+        .form-label {
+            font-weight: 600;
+            color: var(--gov-blue);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .form-control {
+            border-radius: 0;
+            border: 2px solid #e9ecef;
+            padding: 12px;
+        }
+
+        .form-control:focus {
+            border-color: var(--gov-blue);
+            box-shadow: none;
+        }
+
+        .btn-user-login {
+            background-color: var(--gov-blue);
+            color: white;
+            border-radius: 0;
+            font-weight: 700;
+            padding: 14px;
+            width: 100%;
+            border: none;
+            transition: 0.3s;
+        }
+
+        .btn-user-login:hover {
+            background-color: var(--gov-orange);
+            color: white;
+        }
+
+        .page-header {
+            background: linear-gradient(rgba(0, 43, 91, .9), rgba(0, 43, 91, .9)), url('https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&q=80&w=1600');
+            background-position: center;
+            background-size: cover;
+        }
+
+        .footer {
+            background: var(--gov-blue-dark) !important;
+            border-top: 5px solid var(--gov-orange);
+        }
+    </style>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+</head>
+<body>
+    {% csrf_token %} 
+    {% if messages %}
+        {% for message in messages %} 
+            <script>
+                swal({
+                    title: "{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}Error!{% else %}Success!{% endif %}",
+                    text: "{{message}}",
+                    icon: "{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}warning{% else %}success{% endif %}",
+                    button: "OK",
+                });
+            </script>
+        {% endfor %}
+    {% endif %}
+
+<div class="top-bar d-none d-lg-block" style="background: #fdfdfd; border-bottom: 1px solid #ddd; font-size: 12px; padding: 5px 0; font-weight: 500;">
+    <div class="container d-flex justify-content-between">
+        <div>
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" height="20" alt="">
+            <span class="ms-2">Government of India | Ministry of Home Affairs</span>
+        </div>
+        <div class="text-muted">National Citizen Service Portal</div>
+    </div>
+</div>
+
+<nav class="navbar navbar-expand-lg sticky-top p-0" style="border-bottom: 3px solid #ff9933; background: #fff !important; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+    <div class="container">
+        <a href="{% url 'index' %}" class="navbar-brand d-flex align-items-center">
+            <h2 class="m-0 text-primary" style="font-weight: 700; color: #002b5b !important;">
+                <i class="fas fa-shield-alt me-2"></i>NyayaSetu
+            </h2>
+        </a>
+        <button class="navbar-toggler me-4" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarCollapse">
+            <div class="navbar-nav ms-auto">
+                <a href="{% url 'index' %}" class="nav-item nav-link">Home</a>
+                <a href="{% url 'police_login' %}" class="nav-item nav-link">Police Login</a>
+                <a href="{% url 'user_login' %}" class="nav-item nav-link active">User Login</a>
+                <a href="{% url 'about' %}" class="nav-item nav-link">Portal Info</a>
+                <a href="{% url 'contact' %}" class="nav-item nav-link">Helpdesk</a>
+            </div>
+            <a href="{% url 'user_register' %}" class="btn btn-primary d-none d-lg-block ms-3" style="background-color: #002b5b; border-radius: 0; font-weight: 600;">
+                CITIZEN REGISTRATION <i class="fa fa-user-plus ms-2"></i>
+            </a>
+        </div>
+    </div>
+</nav>
+
+    <div class="container-fluid page-header py-5 mb-5">
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-10 text-center">
+                    <h1 class="display-3 text-white animated slideInDown">Citizen Access</h1>
+                    <p class="text-white-50">Securely Login to Manage Your Complaints</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-xxl py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="login-card row g-0">
+                        <div class="col-lg-5 user-sidebar d-none d-lg-flex flex-column justify-content-center">
+                            <h3 class="text-white mb-4">Why use NyayaSetu?</h3>
+                            <div class="d-flex mb-3">
+                                <div class="btn-square bg-white rounded-circle me-3" style="width: 45px; height: 45px;">
+                                    <i class="fa fa-clock text-primary"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-white mb-1">24/7 Availability</h6>
+                                    <p class="small mb-0 opacity-75">Lodge complaints anytime, anywhere without visiting a station.</p>
+                                </div>
+                            </div>
+                            <div class="d-flex mb-3">
+                                <div class="btn-square bg-white rounded-circle me-3" style="width: 45px; height: 45px;">
+                                    <i class="fa fa-eye text-primary"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-white mb-1">Real-time Tracking</h6>
+                                    <p class="small mb-0 opacity-75">Get instant updates on the status of your investigation.</p>
+                                </div>
+                            </div>
+                            <div class="d-flex mb-4">
+                                <div class="btn-square bg-white rounded-circle me-3" style="width: 45px; height: 45px;">
+                                    <i class="fa fa-shield-alt text-primary"></i>
+                                </div>
+                                <div>
+                                    <h6 class="text-white mb-1">Secure & Private</h6>
+                                    <p class="small mb-0 opacity-75">Your data is protected with state-level encryption protocols.</p>
+                                </div>
+                            </div>
+                            <img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Digital Trust" class="img-fluid rounded opacity-50 shadow-sm mt-3">
+                        </div>
+
+                        <div class="col-lg-7 p-5 bg-white">
+                            <div class="mb-5">
+                                <h3 class="fw-bold text-dark">Citizen Login</h3>
+                                <p class="text-muted">Welcome back! Please enter your details.</p>
+                            </div>
+
+                            <form method="POST" action="">
+                                {% csrf_token %}
+                                <div class="mb-4">
+                                    <label class="form-label">Registered Email Address</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-2 border-end-0" style="border-radius:0;"><i class="fa fa-envelope text-primary"></i></span>
+                                        <input type="email" name="email" class="form-control" placeholder="name@example.com" required>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label">Password</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-2 border-end-0" style="border-radius:0;"><i class="fa fa-lock text-primary"></i></span>
+                                        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="remember">
+                                        <label class="form-check-label small text-muted" for="remember">Keep me logged in</label>
+                                    </div>
+                                    <a href="#" class="small text-decoration-none fw-bold text-primary">Forgot Password?</a>
+                                </div>
+
+                                <button type="submit" class="btn btn-user-login shadow-sm mb-4">
+                                    LOG IN TO PORTAL <i class="fa fa-sign-in-alt ms-2"></i>
+                                </button>
+
+                                <div class="text-center">
+                                    <p class="text-muted">New user? <a href="{% url 'user_register' %}" class="fw-bold text-primary text-decoration-none">Create a Citizen Account</a></p>
+                                </div>
+                            </form>
+                            
+                            <hr class="my-4">
+                            <div class="row g-2 text-center">
+                                <div class="col-12"><small class="text-uppercase fw-bold text-muted" style="font-size: 10px;">Security Verified By</small></div>
+                                <div class="col-12">
+                                    <i class="fab fa-google-pay fa-2x mx-2 text-muted"></i>
+                                    <i class="fa fa-university fa-2x mx-2 text-muted"></i>
+                                    <i class="fa fa-fingerprint fa-2x mx-2 text-muted"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid footer text-light pt-5 mt-5 wow fadeIn" data-wow-delay="0.1s">
+        <div class="container py-5 border-bottom border-secondary">
+            <div class="row g-5">
+                <div class="col-lg-6">
+                    <h4 class="text-white mb-3">Public Support</h4>
+                    <p class="small opacity-75">NyayaSetu is committed to digital accessibility. If you face any issues logging in, please contact our 24/7 technical support team or visit your nearest Digital Seva Kendra.</p>
+                </div>
+                <div class="col-lg-6 text-lg-end">
+                    <h4 class="text-white mb-3">Helpdesk</h4>
+                    <p class="mb-1">Toll Free: 1800-XXX-XXXX</p>
+                    <p class="mb-1">Email: support@nyayasetu.in</p>
+                    <div class="d-flex justify-content-lg-end pt-2">
+                        <a class="btn btn-outline-light btn-social ms-2" href=""><i class="fab fa-twitter"></i></a>
+                        <a class="btn btn-outline-light btn-social ms-2" href=""><i class="fab fa-facebook-f"></i></a>
+                        <a class="btn btn-outline-light btn-social ms-2" href=""><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container py-4">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0 small">&copy; NyayaSetu Citizen Portal | An Initiative for Transparent Justice</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top" style="border-radius:0;"><i class="bi bi-arrow-up"></i></a>
+
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'main/lib/wow/wow.min.js' %}"></script>
+    <script src="{% static 'main/js/main.js' %}"></script>
+</body>
+</html>

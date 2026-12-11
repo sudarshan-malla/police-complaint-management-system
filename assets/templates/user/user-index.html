@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="utf-8" />
+    <title>User Dashboard | NyayaSetu Citizen Portal</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    
+    <link href="{% static 'main/img/favicon.ico' %}" rel="icon" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Heebo:wght@500;600;700&display=swap" rel="stylesheet" />
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <link href="{% static 'main/lib/animate/animate.min.css'%}" rel="stylesheet" />
+    <link href="{% static 'main/lib/owlcarousel/assets/owl.carousel.min.css'%}" rel="stylesheet" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <style>
+        :root {
+            --gov-blue: #002b5b;      
+            --gov-blue-dark: #001f3f; 
+            --gov-orange: #ff9933;     
+            --gov-gray: #f4f7f9;       
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--gov-gray); color: #333; }
+        
+        /* Unified Top Bar & Navbar */
+        .top-bar { background: #fdfdfd; border-bottom: 1px solid #ddd; font-size: 12px; padding: 5px 0; font-weight: 500; }
+        .navbar { border-bottom: 3px solid var(--gov-orange); background: #fff !important; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .navbar-brand h2 { font-weight: 700; color: var(--gov-blue) !important; margin: 0; }
+        .nav-link { font-weight: 500; color: var(--gov-blue) !important; text-transform: uppercase; font-size: 13px; padding: 20px 15px !important; }
+        .nav-link.active { color: var(--gov-orange) !important; font-weight: 700; }
+
+        /* Dashboard Metric Cards */
+        .metric-card {
+            background: white;
+            border-radius: 0;
+            border: 1px solid #dee2e6;
+            border-top: 4px solid var(--gov-blue);
+            transition: 0.3s;
+            height: 100%;
+        }
+        .metric-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.08); }
+        .metric-icon { width: 55px; height: 55px; background: var(--gov-gray); color: var(--gov-blue); display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 24px; }
+
+        /* Assistant Section */
+        .assistant-card { border: none; border-radius: 0; background: white; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .assistant-header { background: var(--gov-blue-dark); color: white; padding: 15px 25px; font-weight: 700; letter-spacing: 0.5px; }
+
+        .page-header {
+            background: linear-gradient(rgba(0, 43, 91, .85), rgba(0, 43, 91, .85)), url('https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&q=80&w=1600');
+            background-size: cover;
+            background-position: center;
+            padding: 50px 0;
+            color: white;
+        }
+
+        .footer { background: var(--gov-blue-dark) !important; border-top: 5px solid var(--gov-orange); color: rgba(255,255,255,0.7); }
+        .btn-logout { background: #d9534f; color: white; border: none; font-weight: 700; padding: 20px 30px; border-radius: 0; text-transform: uppercase; font-size: 14px; }
+        .btn-logout:hover { background: #c9302c; color: white; }
+
+        #spinner { opacity: 1; transition: opacity .5s ease-out, visibility 0s linear .5s; z-index: 99999; }
+        #spinner.fadeOut { opacity: 0; visibility: hidden; }
+    </style>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+</head>
+<body>
+    {% csrf_token %} 
+    {% if messages %}
+        {% for message in messages %} 
+            <script>
+                swal({
+                    title: "{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}Error!{% else %}Success!{% endif %}",
+                    text: "{{message}}",
+                    icon: "{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}warning{% else %}success{% endif %}",
+                    button: "OK",
+                });
+            </script>
+        {% endfor %}
+    {% endif %}
+
+    <div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
+
+    <div class="top-bar d-none d-lg-block">
+        <div class="container d-flex justify-content-between">
+            <div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" height="20" alt="Emblem">
+                <span class="ms-2">Government of India | Ministry of Home Affairs</span>
+            </div>
+            <div>
+                <a href="#" class="text-dark me-3 text-decoration-none">Skip to main content</a>
+                <span class="text-muted">|</span>
+                <a href="#" class="text-dark ms-3 text-decoration-none">A- | A | A+</a>
+            </div>
+        </div>
+    </div>
+
+    <nav class="navbar navbar-expand-lg sticky-top p-0">
+        <div class="container">
+            <a href="{% url 'user_index' %}" class="navbar-brand d-flex align-items-center">
+                <h2><i class="fas fa-shield-alt me-2"></i>NyayaSetu</h2>
+            </a>
+            <button class="navbar-toggler me-4" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav ms-auto p-4 p-lg-0">
+                    <a href="{% url 'user_index' %}" class="nav-item nav-link active">Home</a>
+                    <a href="{% url 'user_profile' %}" class="nav-item nav-link">My Profile</a>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Complaints</a>
+                        <div class="dropdown-menu border-0 shadow-sm m-0">
+                            <a href="{% url 'add_complaint' %}" class="dropdown-item">Add Complaint</a>
+                            <a href="{% url 'check_complaint' %}" class="dropdown-item">Check Status</a>
+                        </div>
+                    </div>
+                    <a href="{% url 'user_feedback' %}" class="nav-item nav-link">Feedback</a>
+                </div>
+                <a href="{% url 'index' %}" class="btn btn-logout d-none d-lg-block">
+                    LogOut <i class="fa fa-sign-out-alt ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid page-header mb-5">
+        <div class="container text-center">
+            <h1 class="display-4 text-white animated slideInDown fw-bold">Citizen Dashboard</h1>
+            <p class="text-white-50">Welcome back to the unified grievance redressal system.</p>
+        </div>
+    </div>
+
+    <div class="container-xxl py-5">
+        <div class="container">
+            <div class="row g-4 text-center">
+                <div class="col-lg-3 col-sm-6 wow fadeInUp" data-wow-delay="0.1s">
+                    <div class="metric-card p-4">
+                        <div class="metric-icon"><i class="fa fa-user-circle"></i></div>
+                        <h6 class="text-muted text-uppercase small mb-2">Portal Users</h6>
+                        <h2 class="fw-bold mb-0 text-primary">{{a}}</h2>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-sm-6 wow fadeInUp" data-wow-delay="0.3s">
+                    <div class="metric-card p-4" style="border-top-color: #d9534f;">
+                        <div class="metric-icon"><i class="fa fa-exclamation-triangle text-danger"></i></div>
+                        <h6 class="text-muted text-uppercase small mb-2">Pending Complaints</h6>
+                        <h2 class="fw-bold mb-0 text-danger">{{d}}</h2>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-sm-6 wow fadeInUp" data-wow-delay="0.5s">
+                    <div class="metric-card p-4">
+                        <div class="metric-icon"><i class="fa fa-file-invoice"></i></div>
+                        <h6 class="text-muted text-uppercase small mb-2">Total Records</h6>
+                        <h2 class="fw-bold mb-0 text-primary">{{b}}</h2>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-sm-6 wow fadeInUp" data-wow-delay="0.7s">
+                    <div class="metric-card p-4">
+                        <div class="metric-icon"><i class="fa fa-comment-dots"></i></div>
+                        <h6 class="text-muted text-uppercase small mb-2">My Feedbacks</h6>
+                        <h2 class="fw-bold mb-0 text-primary">{{c}}</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-xxl py-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="assistant-card">
+                        <div class="assistant-header d-flex align-items-center">
+                            <i class="fa fa-robot me-3 fs-4 text-warning"></i>
+                            <h5 class="mb-0">COMPLAINT ASSISTANT (VIRTUAL GUIDANCE)</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <p class="text-muted small">
+                                Describe your grievance briefly. The system will categorize your issue and list required documentation.
+                            </p>
+                            <textarea id="complaintText" class="form-control mb-3" rows="3" style="border-radius: 0; border: 2px solid #eee;" placeholder="Describe incident (e.g., theft, cyber fraud, etc.)"></textarea>
+                            <button class="btn btn-primary w-100 py-3" style="border-radius:0; font-weight:700; background: var(--gov-blue);" onclick="getRecommendation()">
+                                GENERATE RECOMMENDATION
+                            </button>
+                            <div id="recommendationResult" class="alert alert-info mt-3 d-none animate__animated animate__fadeIn" style="border-radius:0; border-left: 5px solid var(--gov-orange);">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid footer pt-5 mt-5">
+        <div class="container py-5">
+            <div class="row g-5">
+                <div class="col-lg-6">
+                    <h4 class="text-white mb-4">About NyayaSetu</h4>
+                    <p class="small">A centralized digital initiative to streamline police-citizen interaction through robust technology, ensuring transparency and accountability in law enforcement.</p>
+                    <div class="d-flex pt-2">
+                        <a class="btn btn-outline-light btn-social me-2" href=""><i class="fab fa-twitter"></i></a>
+                        <a class="btn btn-outline-light btn-social me-2" href=""><i class="fab fa-facebook-f"></i></a>
+                        <a class="btn btn-outline-light btn-social me-2" href=""><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <h4 class="text-white mb-4">Official Contact</h4>
+                    <p class="mb-2 small"><i class="fa fa-map-marker-alt me-3"></i>PEC, Surampalem, Andhra Pradesh</p>
+                    <p class="mb-2 small"><i class="fa fa-phone-alt me-3"></i>+91 7569066583</p>
+                    <p class="mb-2 small"><i class="fa fa-envelope me-3"></i>pec@nyayasetu.in</p>
+                </div>
+            </div>
+        </div>
+        <div class="container py-4 border-top border-secondary">
+            <div class="row">
+                <div class="col-md-12 text-center text-md-start">
+                    <p class="mb-0 small text-center">&copy; NyayaSetu.in | Content Managed by Ministry of Home Affairs | GIGW Compliant</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top" style="border-radius:0;"><i class="bi bi-arrow-up"></i></a>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'main/lib/wow/wow.min.js'%}"></script>
+    <script src="{% static 'main/js/main.js'%}"></script>
+
+    <script>
+        // Spinner Control
+        $(window).on('load', function () {
+            if ($('#spinner').length > 0) {
+                $('#spinner').removeClass('show');
+                $('#spinner').addClass('fadeOut');
+            }
+        });
+
+        function getRecommendation() {
+            const text = document.getElementById("complaintText").value.toLowerCase();
+            let result = "";
+            if (!text.trim()) { result = "Please describe the incident to get guidance."; }
+            else if (text.includes("theft") || text.includes("stolen")) { result = "<b>Suggested:</b> Theft Report<br><b>Required:</b> Bill/Invoice, Photo of scene."; }
+            else if (text.includes("fraud") || text.includes("online")) { result = "<b>Suggested:</b> Cyber Crime<br><b>Required:</b> Screenshots, Bank Statement."; }
+            else if (text.includes("assault")) { result = "<b>Suggested:</b> Physical Offence<br><b>Required:</b> Medical reports, witness details."; }
+            else { result = "<b>Suggestion:</b> Please specify details to categorize better."; }
+
+            const box = document.getElementById("recommendationResult");
+            box.innerHTML = result;
+            box.classList.remove("d-none");
+        }
+    </script>
+</body>
+</html>
